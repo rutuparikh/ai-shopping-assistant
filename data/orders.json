@@ -1,0 +1,29 @@
+[
+  {
+    "order_id": "ord_d7c95fa25abb",
+    "session_id": "7ad7fa49-d2e5-40f3-abca-7b2e473cdf1a",
+    "items": [
+      {
+        "name": "Twist tee",
+        "price": 189,
+        "product_code": "757206",
+        "image_url": "https://qdrant-nextjs-demo-product-images.s3.us-east-1.amazonaws.com/images/075/0757206001.jpg",
+        "product_type_name": "T-shirt",
+        "colour_group_name": "Dark Blue"
+      },
+      {
+        "name": "Bongo ls",
+        "price": 126.34,
+        "product_code": "598665",
+        "image_url": "https://qdrant-nextjs-demo-product-images.s3.us-east-1.amazonaws.com/images/059/0598665002.jpg",
+        "product_type_name": "T-shirt",
+        "colour_group_name": "Dark Blue"
+      }
+    ],
+    "total": 315.34,
+    "token_id": "tok_master_1",
+    "token_display": "Mastercard ****4444",
+    "created_at": "2026-02-24T18:52:26.823904",
+    "status": "confirmed"
+  }
+]

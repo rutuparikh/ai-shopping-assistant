@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Shopping Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f8f6f3;
+            --bg-card: #ffffff;
+            --accent: #c45c26;
+            --accent-soft: #e8a77c;
+            --accent-dark: #9a3d14;
+            --text: #2d2a26;
+            --text-muted: #6b6560;
+            --border: #e5e2dd;
+            --shadow: 0 2px 12px rgba(45, 42, 38, 0.06);
+            --shadow-hover: 0 8px 24px rgba(45, 42, 38, 0.1);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg-main);
+            color: var(--text);
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.75rem;
+            color: var(--accent-dark);
+            letter-spacing: -0.02em;
+        }
+
+        .tagline {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        #chat-box {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            padding: 20px;
+            min-height: 380px;
+            max-height: 55vh;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .message.user .bubble {
+            background: var(--accent);
+            color: #fff;
+            border-radius: 18px 18px 4px 18px;
+            padding: 12px 18px;
+            max-width: 85%;
+        }
+
+        .message.agent .bubble {
+            background: var(--bg-main);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 18px 18px 18px 4px;
+            padding: 14px 18px;
+            max-width: 95%;
+        }
+
+        .message.agent .bubble .text {
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+
+        .products-wrap {
+            margin-top: 16px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .product-card .img-wrap {
+            position: relative;
+            aspect-ratio: 1;
+            background: var(--bg-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: default;
+        }
+
+        .product-card .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-card .img-wrap .no-img {
+            font-size: 2rem;
+            color: var(--border);
+        }
+
+        .product-card .img-hover-desc {
+            position: absolute;
+            inset: 0;
+            background: rgba(45, 42, 38, 0.88);
+            color: #fff;
+            padding: 12px;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            overflow-y: auto;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            pointer-events: none;
+        }
+
+        .product-card .img-wrap:hover .img-hover-desc {
+            opacity: 1;
+        }
+
+        .product-card .img-hover-desc:empty {
+            display: none;
+        }
+
+        .product-card .info {
+            padding: 12px;
+        }
+
+        .product-card .name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text);
+            margin: 0 0 6px 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-card .price {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--accent-dark);
+        }
+
+        .product-card .add-wrap {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .product-card .add-btn {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 20px;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+            box-shadow: 0 1px 4px rgba(196, 92, 38, 0.25);
+        }
+
+        .product-card .add-btn:hover {
+            background: var(--accent-dark);
+            box-shadow: 0 2px 8px rgba(196, 92, 38, 0.35);
+        }
+
+        .product-card .add-btn:active {
+            transform: scale(0.98);
+        }
+
+        .product-card .add-btn:disabled,
+        .product-card .add-btn.added {
+            background: var(--text-muted);
+            cursor: default;
+            box-shadow: none;
+        }
+
+        .product-card .add-btn.added::after {
+            content: ' ✓';
+        }
+
+        #chat-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #user-input {
+            flex: 1;
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 14px 18px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: var(--bg-card);
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #user-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        #user-input:focus {
+            border-color: var(--accent-soft);
+            box-shadow: 0 0 0 3px rgba(196, 92, 38, 0.12);
+        }
+
+        #chat-form button {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 24px;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        #chat-form button:hover {
+            background: var(--accent-dark);
+        }
+
+        #chat-form button:active {
+            transform: scale(0.98);
+        }
+
+        .typing {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .payment-options-wrap {
+            margin-top: 14px;
+        }
+
+        .payment-option-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+        }
+
+        .payment-option-row .token-label {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .token-select-btn {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 6px 14px;
+            border: none;
+            border-radius: 20px;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .token-select-btn:hover {
+            background: var(--accent-dark);
+        }
+
+        .confirm-order-wrap {
+            margin-top: 14px;
+        }
+
+        .confirm-order-btn {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 24px;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .confirm-order-btn:hover {
+            background: var(--accent-dark);
+        }
+
+        .confirm-order-btn:active {
+            transform: scale(0.98);
+        }
+
+        .confirm-order-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .order-confirmation {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 12px 14px;
+            border-radius: 6px;
+            margin-top: 14px;
+            font-size: 0.9rem;
+        }
+
+        .order-confirmation .success-icon {
+            color: #4caf50;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+
+        .order-confirmation.error {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+
+        .order-confirmation.error .success-icon {
+            color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="logo">AI Shopping Assistant</h1>
+            <p class="tagline">Describe what you’re looking for — we’ll find it for you.</p>
+        </header>
+
+        <div id="chat-box"></div>
+
+        <form id="chat-form">
+            <input type="text" id="user-input" placeholder="e.g. Blue running shoes under $80" required autocomplete="off">
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const form = document.getElementById('chat-form');
+        const input = document.getElementById('user-input');
+
+        function escapeHtml(str) {
+            if (str == null) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function renderProducts(products, productsSource) {
+            if (!products || !products.length) return '';
+            const showAddToCart = productsSource !== 'cart';
+            const cards = products.map(p => {
+                const name = p.prod_name || p.name || 'Product';
+                const price = p.price != null ? `$${Number(p.price).toFixed(2)}` : '';
+                const imgUrl = p.image_url || p.image || '';
+                const code = p.product_code || p.code || '';
+                const desc = p.detail_desc || p.description || '';
+                const typeName = p.product_type_name || '';
+                const colourName = p.colour_group_name || '';
+                const imgHtml = imgUrl
+                    ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.parentElement.innerHTML='<span class=\\'no-img\\'>🛍</span>'">`
+                    : '<span class="no-img">🛍</span>';
+                const descOverlay = desc ? `<div class="img-hover-desc">${escapeHtml(desc)}</div>` : '';
+                const addBtnHtml = showAddToCart
+                    ? `<div class="add-wrap"><button type="button" class="add-btn" data-name="${escapeHtml(name)}" data-price="${escapeHtml(String(p.price || ''))}" data-code="${escapeHtml(code)}" data-image-url="${escapeHtml(imgUrl)}" data-type="${escapeHtml(typeName)}" data-colour="${escapeHtml(colourName)}">Add to cart</button></div>`
+                    : '';
+                return `
+                    <div class="product-card">
+                        <div class="img-wrap">${imgHtml}${descOverlay}</div>
+                        <div class="info">
+                            <p class="name">${escapeHtml(name)}</p>
+                            ${price ? `<p class="price">${escapeHtml(price)}</p>` : ''}
+                            ${addBtnHtml}
+                        </div>
+                    </div>`;
+            }).join('');
+            return `<div class="products-wrap"><div class="products-grid">${cards}</div></div>`;
+        }
+
+        function renderPaymentOptions(paymentOptions) {
+            if (!paymentOptions || !paymentOptions.length) return '';
+            const rows = paymentOptions.map(t => {
+                const label = (t.brand || 'Card') + ' ****' + (t.last4 || '');
+                const tokenId = t.token_id || '';
+                return `<div class="payment-option-row">
+                    <span class="token-label">${escapeHtml(label)}</span>
+                    <button type="button" class="token-select-btn" data-token-id="${escapeHtml(tokenId)}">Select</button>
+                </div>`;
+            }).join('');
+            return `<div class="payment-options-wrap"><div class="payment-options">${rows}</div></div>`;
+        }
+
+        function renderConfirmOrder(pendingOrder) {
+            if (!pendingOrder || !pendingOrder.order_id) return '';
+            const total = pendingOrder.total != null ? `$${Number(pendingOrder.total).toFixed(2)}` : '';
+            return `<div class="confirm-order-wrap">
+                <button type="button" class="confirm-order-btn" data-order-id="${escapeHtml(pendingOrder.order_id)}">Confirm order${total ? ' (' + total + ')' : ''}</button>
+            </div>`;
+        }
+
+        async function sendMessage(message) {
+            if (!message || !String(message).trim()) return;
+            chatBox.innerHTML += `<div class="message user"><div class="bubble">${escapeHtml(message)}</div></div>`;
+            const agentDiv = document.createElement('div');
+            agentDiv.className = 'message agent';
+            agentDiv.innerHTML = '<div class="bubble"><span class="typing">…</span></div>';
+            chatBox.appendChild(agentDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ message: String(message).trim() })
+                });
+                const data = await response.json();
+                const reply = data.reply || '';
+                const products = data.products || null;
+                const productsSource = data.products_source || null;
+                const paymentOptions = data.payment_options || null;
+                const pendingOrder = data.pending_order || null;
+                const textHtml = reply ? `<div class="text">${escapeHtml(reply)}</div>` : '';
+                const productsHtml = renderProducts(products, productsSource);
+                const paymentOptionsHtml = renderPaymentOptions(paymentOptions);
+                const confirmOrderHtml = renderConfirmOrder(pendingOrder);
+                agentDiv.innerHTML = `<div class="bubble">${textHtml}${paymentOptionsHtml}${confirmOrderHtml}${productsHtml}</div>`;
+            } catch (err) {
+                agentDiv.innerHTML = '<div class="bubble"><span class="text">Sorry, something went wrong. Please try again.</span></div>';
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = input.value.trim();
+            if (!message) return;
+            input.value = '';
+            await sendMessage(message);
+        });
+
+        // Token Select: send "Use token <token_id> for checkout" so agent routes to checkout_agent create_order
+        document.addEventListener('click', async (e) => {
+            const btn = e.target.closest && e.target.closest('.token-select-btn');
+            if (!btn) return;
+            const tokenId = btn.getAttribute('data-token-id') || '';
+            if (!tokenId) return;
+            btn.disabled = true;
+            await sendMessage('Use token ' + tokenId + ' for checkout');
+        });
+
+        // Confirm order: send "yes" so agent calls checkout_agent confirm_order with order_id from context
+        document.addEventListener('click', async (e) => {
+            const btn = e.target.closest && e.target.closest('.confirm-order-btn');
+            if (!btn) return;
+            btn.disabled = true;
+            await sendMessage('yes');
+        });
+
+        // Delegate click handler for Add to cart buttons inside product cards
+        document.addEventListener('click', async (e) => {
+            const btn = e.target.closest && e.target.closest('.add-btn');
+            if (!btn) return;
+            const name = btn.getAttribute('data-name') || '';
+            const priceRaw = btn.getAttribute('data-price');
+            const price = priceRaw ? Number(priceRaw) : undefined;
+            const code = btn.getAttribute('data-code') || undefined;
+            const imageUrl = btn.getAttribute('data-image-url') || '';
+            const typeName = btn.getAttribute('data-type') || '';
+            const colourName = btn.getAttribute('data-colour') || '';
+
+            const item = { name };
+            if (price !== undefined && !isNaN(price)) item.price = price;
+            if (code) item.product_code = code;
+            if (imageUrl) item.image_url = imageUrl;
+            if (typeName) item.product_type_name = typeName;
+            if (colourName) item.colour_group_name = colourName;
+
+            btn.disabled = true;
+            btn.textContent = 'Added';
+            btn.classList.add('added');
+            try {
+                const res = await fetch('/cart/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ item })
+                });
+                const data = await res.json();
+                if (data.status !== 'ok') {
+                    btn.disabled = false;
+                    btn.textContent = 'Add to cart';
+                    btn.classList.remove('added');
+                }
+                // show confirmation in chat
+                const confirmDiv = document.createElement('div');
+                confirmDiv.className = 'message agent';
+                confirmDiv.innerHTML = `<div class="bubble"><div class="text">Added '${escapeHtml(name)}' to your cart.</div></div>`;
+                chatBox.appendChild(confirmDiv);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Add to cart';
+                btn.classList.remove('added');
+                const errDiv = document.createElement('div');
+                errDiv.className = 'message agent';
+                errDiv.innerHTML = `<div class="bubble"><div class="text">Could not add to cart. Try again.</div></div>`;
+                chatBox.appendChild(errDiv);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        });
+    </script>
+</body>
+</html>
